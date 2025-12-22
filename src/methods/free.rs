@@ -15,7 +15,7 @@ impl Buffer {
         self.length = 0;
         self.ptr = null_mut();
 
-        match free(ptr) {
+        match unsafe { free(ptr) } {
             Ok(()) | Err(DeallocationError::NullPtr) => Ok(self),
             Err(err) => Err(err)?,
         }

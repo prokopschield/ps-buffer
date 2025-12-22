@@ -6,9 +6,9 @@ description = "aligned heap buffer"
 license = "GPL-3.0-or-later"
 
 [dependencies]
-ps-alloc = "0.1.0-6"
+ps-alloc = "0.1.0-8"
 ps-range = "0.1.0-2"
-thiserror = "2.0.12"
+thiserror = "2.0.17"
 
 [profile.dev]
 opt-level = 3

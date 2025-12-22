@@ -19,7 +19,7 @@ impl Buffer {
                 std::ptr::copy_nonoverlapping(old_ptr, new_ptr, self.len());
             }
 
-            free(old_ptr)?;
+            unsafe { free(old_ptr) }?;
         }
 
         Ok(self)

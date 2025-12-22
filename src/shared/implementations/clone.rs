@@ -39,8 +39,8 @@ mod tests {
         drop(buffer2);
 
         assert!(matches!(
-            ps_alloc::free(ptr),
-            Err(DeallocationError::DoubleFree | DeallocationError::InvalidAllocation)
+            unsafe { ps_alloc::free(ptr) },
+            Err(DeallocationError::DoubleFree | DeallocationError::CorruptedMarker)
         ));
 
         Ok(())
