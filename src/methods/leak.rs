@@ -5,7 +5,7 @@ use crate::Buffer;
 impl Buffer {
     /// Leaks this Buffer's memory. Caller shall ensure the leaked memory is later freed with [`ps_alloc::free`].
     #[must_use]
-    pub fn leak(self) -> &'static mut [u8] {
+    pub const fn leak(self) -> &'static mut [u8] {
         let len = self.len();
         let ptr = self.ptr;
 
