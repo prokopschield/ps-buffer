@@ -20,7 +20,7 @@ impl Buffer {
     /// # Panics
     ///
     /// - Panics if the number of initialized bytes > number of allocated bytes.
-    pub fn from_ffi_init<F>(bytes: usize, init_fn: F) -> Result<Self, BufferError>
+    pub fn alloc_with<F>(bytes: usize, init_fn: F) -> Result<Self, BufferError>
     where
         F: FnOnce(&mut [u8]) -> usize,
     {
@@ -51,7 +51,7 @@ mod tests {
 
     #[test]
     fn test_from_ffi_init_full_buffer() {
-        let buffer = Buffer::from_ffi_init(10, |slice| {
+        let buffer = Buffer::alloc_with(10, |slice| {
             for (i, byte) in slice.iter_mut().enumerate() {
                 *byte = u8::try_from(i).unwrap();
             }
@@ -66,7 +66,7 @@ mod tests {
 
     #[test]
     fn test_from_ffi_init_partial_buffer() {
-        let buffer = Buffer::from_ffi_init(10, |slice| {
+        let buffer = Buffer::alloc_with(10, |slice| {
             for (i, byte) in slice.iter_mut().enumerate() {
                 if i < 5 {
                     *byte = u8::try_from(i).unwrap();
@@ -83,7 +83,7 @@ mod tests {
 
     #[test]
     fn test_from_ffi_init_zero_bytes() {
-        let buffer = Buffer::from_ffi_init(10, |_slice| {
+        let buffer = Buffer::alloc_with(10, |_slice| {
             0 // No bytes are initialized
         })
         .unwrap();
@@ -96,7 +96,7 @@ mod tests {
     #[test]
     fn test_from_ffi_init_allocation_failure() {
         // Assuming Buffer::alloc_uninit might fail if asking for a very large buffer
-        let result = Buffer::from_ffi_init(usize::MAX, |_slice| 0);
+        let result = Buffer::alloc_with(usize::MAX, |_slice| 0);
         assert!(result.is_err());
     }
 
@@ -104,7 +104,7 @@ mod tests {
     #[should_panic(expected = "Initialized bytes (11) cannot exceed allocated bytes (10).")]
     fn test_from_ffi_init_panic_on_over_initialization() {
         // This test should panic due to the debug_assert
-        let _ = Buffer::from_ffi_init(10, |slice| {
+        let _ = Buffer::alloc_with(10, |slice| {
             for (i, byte) in slice.iter_mut().enumerate() {
                 *byte = u8::try_from(i).unwrap();
             }

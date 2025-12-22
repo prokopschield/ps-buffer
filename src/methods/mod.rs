@@ -1,5 +1,6 @@
 mod alloc;
 mod alloc_uninit;
+mod alloc_with;
 mod as_mut_ptr;
 mod as_mut_slice;
 mod as_ptr;
@@ -11,7 +12,6 @@ mod concat;
 mod extend_from_slice;
 mod extend_with;
 mod free;
-mod from_ffi_init;
 mod from_raw_parts;
 mod from_slice;
 mod is_empty;
