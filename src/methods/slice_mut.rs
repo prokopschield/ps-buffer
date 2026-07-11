@@ -1,12 +1,12 @@
-use ps_range::PartialRange;
+use ps_range::PartialRangeExt;
 
 use crate::Buffer;
 
 impl Buffer {
     /// Extracts a mutable slice of this buffer, clamping indices to valid bounds.
-    pub fn slice_mut(&mut self, range: impl PartialRange) -> &mut [u8] {
+    pub fn slice_mut(&mut self, range: impl PartialRangeExt) -> &mut [u8] {
         let length = self.len();
-        let range = range.clamp_right(length);
+        let range = range.clamp_right_exclusive(length);
 
         &mut self[range]
     }

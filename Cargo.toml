@@ -7,7 +7,7 @@ license = "GPL-3.0-or-later"
 
 [dependencies]
 ps-alloc = "0.1.0-8"
-ps-range = "0.1.0-2"
+ps-range = "0.1.0-4"
 thiserror = "2.0.17"
 
 [profile.dev]
