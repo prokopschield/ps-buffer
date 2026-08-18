@@ -7,6 +7,7 @@ pub use traits::*;
 
 mod constants;
 mod error;
+mod features;
 mod implementations;
 mod methods;
 mod shared;
