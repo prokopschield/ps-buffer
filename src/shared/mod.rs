@@ -9,5 +9,5 @@ mod implementations;
 /// The underlying [`Buffer`] is only dropped after the underlying [`Arc`] is dropped.
 pub struct SharedBuffer {
     arc: Arc<Buffer>,
-    buffer: Buffer,
+    pub(crate) buffer: Buffer,
 }
