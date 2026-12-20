@@ -4,7 +4,7 @@ use crate::SharedBuffer;
 
 impl Buf for SharedBuffer {
     fn remaining(&self) -> usize {
-        self.buffer.length
+        self.len()
     }
 
     fn chunk(&self) -> &[u8] {
@@ -14,20 +14,11 @@ impl Buf for SharedBuffer {
     /// Advances the cursor of this [`SharedBuffer`] by `cnt` bytes without
     /// copying its contents.
     ///
-    /// Does not panic: if `cnt` exceeds [`Buf::remaining`], the cursor is
-    /// advanced to the end of the buffer.
-    ///
-    /// Only this [`SharedBuffer`] is affected; its clones keep their own
-    /// cursors. After advancing, the pointer returned by [`Buffer::as_ptr`] is
-    /// no longer guaranteed to be aligned.
-    ///
-    /// [`Buffer::as_ptr`]: crate::Buffer::as_ptr
+    /// Delegates to [`SharedBuffer::advance`], which does not panic: if `cnt`
+    /// exceeds [`Buf::remaining`], the cursor is advanced to the end of the
+    /// buffer.
     fn advance(&mut self, cnt: usize) {
-        let cnt = cnt.min(self.buffer.length);
-
-        self.buffer.ptr = self.buffer.ptr.wrapping_add(cnt);
-        self.buffer.length -= cnt;
-        self.buffer.capacity = self.buffer.capacity.saturating_sub(cnt);
+        Self::advance(self, cnt);
     }
 }
 
@@ -43,7 +34,7 @@ mod tests {
 
         assert_eq!(shared.remaining(), 13);
 
-        shared.advance(7);
+        Buf::advance(&mut shared, 7);
 
         assert_eq!(shared.chunk(), b"world!");
         assert_eq!(shared.remaining(), 6);
@@ -56,8 +47,8 @@ mod tests {
         let mut shared = "Hello, world!".to_buffer()?.share();
         let mut empty = SharedBuffer::default();
 
-        shared.advance(usize::MAX);
-        empty.advance(usize::MAX);
+        Buf::advance(&mut shared, usize::MAX);
+        Buf::advance(&mut empty, usize::MAX);
 
         assert_eq!(shared.remaining(), 0);
         assert_eq!(shared.chunk(), []);
@@ -73,7 +64,7 @@ mod tests {
         let shared = "Hello, world!".to_buffer()?.share();
         let mut clone = shared.clone();
 
-        clone.advance(7);
+        Buf::advance(&mut clone, 7);
 
         assert_eq!(clone.chunk(), b"world!");
         assert_eq!(shared.chunk(), b"Hello, world!");
